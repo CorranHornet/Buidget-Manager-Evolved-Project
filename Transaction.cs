@@ -14,5 +14,27 @@ namespace Personal_Budget_Tracker
         public string Category;
         public DateOnly Date = DateOnly.FromDateTime(DateTime.Now);
         public int Id;
+        // Metod som visar transaktionens detaljer: ID, beskrivning, belopp (grönt för inkomster, rött för utgifter), datum och kategori
+        public void ShowInfo()
+        {
+
+
+            Console.WriteLine($"ID: {Id}");
+            Console.WriteLine($"Beskrivning: {Description}");
+            Console.Write("Belopp: ");
+            if (Amount >= 0)
+            {
+                Console.ForegroundColor = ConsoleColor.Green; // Inkomst = grön
+            }
+            else
+            {
+                Console.ForegroundColor = ConsoleColor.Red;   // Utgift = röd
+            }
+            Console.WriteLine($"{Amount} kr");
+            Console.ResetColor();
+            Console.WriteLine($"Datum: {Date}");
+            Console.WriteLine($"Kategori: {Category}");
+            Console.WriteLine("------------------------------");
+        }
     }
 }
