@@ -10,7 +10,7 @@
             {
                 isOn = menu.Welcomescreen(isOn);
             } while (isOn == true);
-            Console.WriteLine("Hello, World!");
+            
         }
     }
 }
