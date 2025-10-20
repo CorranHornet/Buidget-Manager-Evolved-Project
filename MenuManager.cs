@@ -20,6 +20,8 @@ namespace Personal_Budget_Tracker
             Console.WriteLine("8. Sortera efter kategori");
             Console.WriteLine("9. Sortera efter datum");
             Console.WriteLine("10. Visa statistik: antal transaktioner, total inkomst, totala utgifter");
+            Console.WriteLine("11. Spara till fil");
+            Console.WriteLine("12. Läs från fil");
             Console.WriteLine("0. Avsluta");
             Console.Write("Ange nummer för val (0-10): ");
             string userChoice = Console.ReadLine();
@@ -80,6 +82,16 @@ namespace Personal_Budget_Tracker
                     Console.WriteLine($"Summan av utgifter: {Math.Abs(summary.totalNegative)} kr");
                     Console.WriteLine($"Antal transaktioner: {summary.totalTransactions}");
                     break;
+
+                case "11":
+                    budget.SaveToFile();
+                    break;
+
+                case "12":
+                    budget.LoadFromFile();
+                    break;
+
+
 
                 case "0":
                     isOn = false;

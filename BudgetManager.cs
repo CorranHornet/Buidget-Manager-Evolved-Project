@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 
 namespace Personal_Budget_Tracker
 {
@@ -11,6 +12,8 @@ namespace Personal_Budget_Tracker
 
         // En enkel räknare för att ge varje transaktion ett unikt ID
         private int nextId = 1;
+
+        private string filename = "transactions.json";
 
         // Metod för att lägga till en transaktion
         public void AddTransaction()
@@ -202,6 +205,36 @@ namespace Personal_Budget_Tracker
                 }
 
                 ShowAll();
+            }
+        }
+        public void SaveToFile()
+        {   // Nedan konverteras newList (List<Transaction> som finns i minnet) 
+            // till en JSON-sträng, vilket är en textbaserad representation av listans objekt.
+            // Denna sträng kan sedan sparas i en fil och läsas in igen senare.
+            string json = JsonSerializer.Serialize(newList, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText("transactions.json", json);
+            Console.WriteLine("Data sparad till fil.");
+        }
+
+        public void LoadFromFile()
+        {
+            if (File.Exists(filename))
+            {
+                // Läser hela JSON-strängen från filen
+                string json = File.ReadAllText(filename);
+
+                // Konverterar JSON-strängen tillbaka till en lista av Transaction-objekt
+                newList = JsonSerializer.Deserialize<List<Transaction>>(json) ?? new List<Transaction>();
+
+                // Uppdaterar nästa lediga ID för nya transaktioner baserat på det högsta ID:t i listan
+                nextId = newList.Any() ? newList.Max(t => t.Id) + 1 : 1;
+
+                Console.WriteLine("Data läst in från fil.");
+            }
+            else
+            {
+                // Filen finns inte - inga sparade data
+                Console.WriteLine("Ingen sparad data hittades.");
             }
         }
 
