@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.IO;
 
 namespace Personal_Budget_Tracker
 {
@@ -25,14 +26,8 @@ namespace Personal_Budget_Tracker
             Console.WriteLine("Beskrivning:");
             newTransaction.Description = Console.ReadLine();
 
-            // Inmatning av belopp och validering
-            Console.WriteLine("Belopp (positivt för inkomst, negativt för utgift):");
-            decimal amount;
-            while (!decimal.TryParse(Console.ReadLine(), out amount))
-            {
-                Console.WriteLine("Ogiltig inmatning. Skriv in ett giltigt tal:");
-            }
-            newTransaction.Amount = amount;
+            // Inmatning av belopp och validering med egen metod
+            newTransaction.Amount = GetValidDecimalInput("Belopp (positivt för inkomst, negativt för utgift):");
 
             // Fråga användaren om kategori
             Console.WriteLine("Kategori:");
@@ -48,8 +43,8 @@ namespace Personal_Budget_Tracker
             }
             else
             {
-                Console.WriteLine("Skriv in datum (ÅÅÅÅ-MM-DD)");
-                newTransaction.Date = DateOnly.Parse(Console.ReadLine());
+                // Validering av datuminmatning med egen metod
+                newTransaction.Date = GetValidDateInput("Skriv in datum (ÅÅÅÅ-MM-DD)");
             }
 
             // Lägg till transaktionen i listan
@@ -70,6 +65,37 @@ namespace Personal_Budget_Tracker
                 // Använder metod i Transaction-klassen för att visa information
                 transaction.ShowInfo();
             }
+        }
+
+        // Metod för att validera användarens input så att det är av typen decimal (belopp)
+        public decimal GetValidDecimalInput(string prompt)
+        {
+            decimal value;
+            Console.WriteLine(prompt);
+            string input = Console.ReadLine();
+
+            while (!InputValidator.TryParseDecimal(input, out value))
+            {
+                Console.WriteLine("Ogiltig inmatning, skriv ett giltligt tal:");
+                input = Console.ReadLine();
+            }
+
+            return value;
+        }
+
+        // Metod för att validera användarens input så att det är ett datum
+        public DateOnly GetValidDateInput(string prompt)
+        {
+            DateOnly date;
+            Console.WriteLine(prompt);
+            string input = Console.ReadLine();
+
+            while (!InputValidator.TryParseDate(input, out date))
+            {
+                Console.WriteLine("Ogiltigt datum, ange ett korrekt datum (ÅÅÅÅ-MM-DD):");
+                input = Console.ReadLine();
+            }
+            return date;
         }
 
         // Metod för att beräkna balans
@@ -207,33 +233,27 @@ namespace Personal_Budget_Tracker
                 ShowAll();
             }
         }
+
+        // Sparar listan med transaktioner som JSON-fil
         public void SaveToFile()
-        {   // Nedan konverteras newList (List<Transaction> som finns i minnet) 
-            // till en JSON-sträng, vilket är en textbaserad representation av listans objekt.
-            // Denna sträng kan sedan sparas i en fil och läsas in igen senare.
+        {
             string json = JsonSerializer.Serialize(newList, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText("transactions.json", json);
+            File.WriteAllText(filename, json);
             Console.WriteLine("Data sparad till fil.");
         }
 
+        // Laddar listan med transaktioner från JSON-fil
         public void LoadFromFile()
         {
             if (File.Exists(filename))
             {
-                // Läser hela JSON-strängen från filen
                 string json = File.ReadAllText(filename);
-
-                // Konverterar JSON-strängen tillbaka till en lista av Transaction-objekt
                 newList = JsonSerializer.Deserialize<List<Transaction>>(json) ?? new List<Transaction>();
-
-                // Uppdaterar nästa lediga ID för nya transaktioner baserat på det högsta ID:t i listan
                 nextId = newList.Any() ? newList.Max(t => t.Id) + 1 : 1;
-
                 Console.WriteLine("Data läst in från fil.");
             }
             else
             {
-                // Filen finns inte - inga sparade data
                 Console.WriteLine("Ingen sparad data hittades.");
             }
         }
@@ -250,7 +270,6 @@ namespace Personal_Budget_Tracker
             Console.WriteLine("Ange Id att ta bort:");
             ShowAll();
 
-            // Läs in ID att ta bort
             bool parsed = int.TryParse(Console.ReadLine(), out int removeId);
             if (!parsed)
             {
@@ -259,7 +278,6 @@ namespace Personal_Budget_Tracker
             }
 
             int index = -1;
-            // Leta efter transaktion med angivet ID
             for (int i = 0; i < newList.Count; i++)
             {
                 if (newList[i].Id == removeId)
@@ -276,7 +294,6 @@ namespace Personal_Budget_Tracker
                 return;
             }
 
-            // Ta bort transaktionen från listan
             newList.RemoveAt(index);
 
             Console.WriteLine("Transaktion borttagen. Kvarvarande transaktioner:");
